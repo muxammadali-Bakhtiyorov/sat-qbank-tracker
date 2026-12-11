@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  BookOpen,
+  Calculator,
   Check,
   ChevronDown,
   Download,
@@ -13,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { SectionId, StudySession, ThemeMode } from '../types/sat';
+import { BrandMark } from './BrandMark';
 
 interface TopBarProps {
   activeSection: SectionId;
@@ -110,7 +113,8 @@ export function TopBar({
     <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6">
         {/* Zone 1: Brand Wordmark */}
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <BrandMark />
           <span className="text-[15px] font-semibold tracking-tight text-[var(--ink-primary)] whitespace-nowrap">
             SAT Workbench
           </span>
@@ -127,6 +131,7 @@ export function TopBar({
                 : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
             }`}
           >
+            <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-75" />
             <span>Reading &amp; Writing</span>
             <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">{rwCount}</span>
           </button>
@@ -140,6 +145,7 @@ export function TopBar({
                 : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
             }`}
           >
+            <Calculator className="h-3.5 w-3.5 shrink-0 opacity-75" />
             <span>Math</span>
             <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">{mathCount}</span>
           </button>

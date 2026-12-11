@@ -1,4 +1,17 @@
-import { Check, RotateCcw, X } from 'lucide-react';
+import {
+  BarChart2,
+  BookOpen,
+  Check,
+  CheckCheck,
+  Compass,
+  FileText,
+  PenLine,
+  RotateCcw,
+  Sigma,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import type { ComponentType } from 'react';
 import { SUBTYPE_HOTKEYS } from '../data/satTaxonomy';
 import type {
   DifficultyCode,
@@ -7,6 +20,17 @@ import type {
   SectionDefinition,
 } from '../types/sat';
 import { calcStats, formatPct, getAccuracyTextClass } from '../utils/stats';
+
+const DOMAIN_ICONS: Record<string, ComponentType<{ className?: string }>> = {
+  'rw-craft': BookOpen,
+  'rw-info': FileText,
+  'rw-conventions': CheckCheck,
+  'rw-expression': PenLine,
+  'math-algebra': SlidersHorizontal,
+  'math-advanced': Sigma,
+  'math-psda': BarChart2,
+  'math-geom': Compass,
+};
 
 interface QuestionLoggerProps {
   section: SectionDefinition;
@@ -85,6 +109,7 @@ export function QuestionLogger({
             {section.groups.map((group) => {
               const gStat = calcStats(sectionAllEntries.filter((e) => e.groupId === group.id));
               const active = group.id === selectedGroup.id;
+              const DomainIcon = DOMAIN_ICONS[group.id];
 
               return (
                 <button
@@ -98,9 +123,17 @@ export function QuestionLogger({
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)] shrink-0">
-                      {group.key}
-                    </span>
+                    {DomainIcon ? (
+                      <DomainIcon
+                        className={`h-3.5 w-3.5 shrink-0 ${
+                          active ? 'text-[var(--ink-primary)]' : 'text-[var(--ink-muted)]'
+                        }`}
+                      />
+                    ) : (
+                      <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)] shrink-0">
+                        {group.key}
+                      </span>
+                    )}
                     <span
                       title={group.name}
                       className={`truncate text-[12.5px] ${active ? 'font-semibold' : 'font-medium'}`}
