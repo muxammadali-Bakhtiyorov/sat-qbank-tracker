@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAT // Q-BANK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #0E1013;
+      --bg-surface: #15181E;
+      --bg-surface-2: #1A1E26;
+      --bg-hover: #1F242E;
+      --border-hairline: #232730;
+      --border-strong: #2E3442;
+      --text-primary: #F0F2F5;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --accent-primary: #3B82F6;
+      --accent-primary-tint: rgba(59, 130, 246, 0.14);
+      --accent-right: #10B981;
+      --accent-right-bg: rgba(16, 185, 129, 0.12);
+      --accent-right-border: rgba(16, 185, 129, 0.36);
+      --accent-wrong: #F43F5E;
+      --accent-wrong-bg: rgba(244, 63, 94, 0.12);
+      --accent-wrong-border: rgba(244, 63, 94, 0.36);
+      --accent-warn: #F59E0B;
+      --accent-warn-bg: rgba(245, 158, 11, 0.12);
+      --accent-warn-border: rgba(245, 158, 11, 0.36);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --radius-panel: 8px;
+      --radius-ctrl: 6px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      padding: 0;
+    }
+
+    button:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #252A35;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #333A49;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(14, 16, 19, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      color: var(--accent-primary);
+    }
+
+    /* Section Switcher */
+    .section-switch {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 2px;
+      border-radius: var(--radius-ctrl);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .section-tab {
+      height: 22px;
+      padding: 0 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .section-tab:hover {
+      color: var(--text-secondary);
+    }
+
+    .section-tab.active {
+      background: var(--accent-primary-tint);
+      color: #93C5FD;
+      border: 1px solid rgba(59, 130, 246, 0.42);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      opacity: 0.8;
+    }
+
+    .shortcut-hint {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    @media (min-width: 1220px) {
+      .shortcut-hint {
+        display: flex;
+      }
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      line-height: 1.3;
+    }
+
+    .session-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-select,
+    .ctrl-input {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: var(--radius-ctrl);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.12s ease;
+    }
+
+    .ctrl-select {
+      padding-right: 22px;
+      max-width: 210px;
+      font-weight: 500;
+    }
+
+    .ctrl-input {
+      width: 146px;
+    }
+
+    .ctrl-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .ctrl-select:focus,
+    .ctrl-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .btn-ghost {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--radius-ctrl);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost.danger:hover:not(:disabled) {
+      color: var(--accent-wrong);
+      border-color: var(--accent-wrong-border);
+      background: var(--accent-wrong-bg);
+    }
+
+    .btn-accent {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-ctrl);
+      background: var(--accent-primary-tint);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93C5FD;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-panel);
+    }
+
+    .panel-header {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    /* Top Metric Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border-hairline);
+    }
+
+    @media (min-width: 768px) {
+      .metrics-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .metric-cell {
+      background: var(--bg-surface);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .metric-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .metric-primary {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-primary.text-mode {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .metric-secondary {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .metric-sub-caption {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Two-Column Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 1040px) {
+      .workbench {
+        grid-template-columns: minmax(400px, 460px) minmax(0, 1fr);
+      }
+    }
+
+    /* Logger Panel */
+    .logger-sticky {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 1040px) {
+      .logger-sticky {
+        position: sticky;
+        top: 54px;
+      }
+    }
+
+    .step-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .step-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .step-context {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+    }
+
+    /* Step 1: 4 Main Group Buttons */
+    .group-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .group-btn {
+      padding: 8px 9px;
+      border-radius: var(--radius-ctrl);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      transition: background-color 0.1s ease, border-color 0.1s ease;
+    }
+
+    .group-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .group-btn.active {
+      background: var(--accent-primary-tint);
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+    }
+
+    .group-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .group-key {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 1px 4.5px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .group-btn.active .group-key {
+      color: #93C5FD;
+      border-color: rgba(59, 130, 246, 0.4);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .group-name {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .group-acc {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    /* Step 2: Subtypes (Adapts to 2-7 items cleanly) */
+    .subtype-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .subtype-btn {
+      padding: 6.5px 9px;
+      border-radius: var(--radius-ctrl);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background-color 0.1s ease, border-color 0.1s ease;
+    }
+
+    .subtype-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .subtype-btn.active {
+      background: var(--bg-surface-2);
+      border-color: var(--accent-primary);
+      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.25);
+    }
+
+    .subtype-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .subtype-key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      width: 17px;
+      height: 17px;
+      margin-top: 1px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .subtype-btn.active .subtype-key {
+      color: #93C5FD;
+      border-color: rgba(59, 130, 246, 0.45);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .subtype-title {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .subtype-metrics {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .subtype-fraction {
+      color: var(--text-muted);
+    }
+
+    .subtype-pct {
+      font-weight: 600;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    /* Compact Metadata Row */
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .meta-id-input {
+      height: 26px;
+      width: 106px;
+      padding: 0 8px;
+      border-radius: var(--radius-ctrl);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .meta-id-input::placeholder {
+      font-family: var(--font-sans);
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .meta-id-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .mini-seg {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 2px;
+      border-radius: var(--radius-ctrl);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .mini-seg-btn {
+      height: 20px;
+      min-width: 23px;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background-color 0.1s ease, color 0.1s ease;
+    }
+
+    .mini-seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mini-seg-btn.active {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Verdict Buttons */
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .verdict-btn {
+      height: 44px;
+      padding: 0 13px;
+      border-radius: var(--radius-ctrl);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.06s ease;
+    }
+
+    .verdict-btn:active {
+      transform: translateY(1px);
+    }
+
+    .verdict-right {
+      background: var(--accent-right-bg);
+      border: 1px solid var(--accent-right-border);
+      color: #6EE7B7;
+    }
+
+    .verdict-right:hover {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .verdict-wrong {
+      background: var(--accent-wrong-bg);
+      border: 1px solid var(--accent-wrong-border);
+      color: #FDA4AF;
+    }
+
+    .verdict-wrong:hover {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .verdict-keys {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    .flash-pulse {
+      animation: pulseBrief 0.22s ease;
+    }
+
+    @keyframes pulseBrief {
+      0% { transform: scale(0.99); }
+      50% { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+
+    /* Right Column: Analytics & Session Log */
+    .analytics-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .matrix-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .filter-chip {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+    }
+
+    .filter-chip:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .filter-chip.active {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.breakdown-table th {
+      padding: 8px 12px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      white-space: nowrap;
+    }
+
+    table.breakdown-table th.num,
+    table.breakdown-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    table.breakdown-table tr.group-row td {
+      padding: 7px 12px;
+      background: rgba(26, 30, 38, 0.78);
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    table.breakdown-table tr.subtype-row {
+      transition: background-color 0.1s ease;
+    }
+
+    table.breakdown-table tr.subtype-row:hover {
+      background: var(--bg-hover);
+    }
+
+    table.breakdown-table tr.subtype-row.selected-row {
+      background: rgba(59, 130, 246, 0.07);
+    }
+
+    table.breakdown-table tr.subtype-row td {
+      padding: 6.5px 12px 6.5px 22px;
+      border-bottom: 1px solid rgba(35, 39, 48, 0.65);
+      color: var(--text-secondary);
+    }
+
+    .subtype-link {
+      color: var(--text-primary);
+      font-weight: 500;
+      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subtype-link:hover {
+      color: #93C5FD;
+    }
+
+    .weak-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--accent-warn);
+      background: var(--accent-warn-bg);
+      border: 1px solid var(--accent-warn-border);
+      padding: 0 4.5px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .bar-cell {
+      width: 82px;
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-canvas);
+      border-radius: 2px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.2s ease;
+    }
+
+    .pct-high { color: var(--accent-right); }
+    .pct-mid { color: var(--accent-warn); }
+    .pct-low { color: var(--accent-wrong); }
+    .pct-none { color: var(--text-muted); }
+
+    /* Recent Session Log Table */
+    .log-table-wrap {
+      max-height: 310px;
+      overflow: auto;
+    }
+
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    table.log-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 7px 10px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    table.log-table td {
+      padding: 6.5px 10px;
+      border-bottom: 1px solid rgba(35, 39, 48, 0.65);
+      vertical-align: middle;
+    }
+
+    table.log-table tr:hover td {
+      background: var(--bg-hover);
+    }
+
+    .sec-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1.5px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .sec-badge.math {
+      color: #93C5FD;
+      border-color: rgba(59, 130, 246, 0.35);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .verdict-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    .verdict-pill.right {
+      background: var(--accent-right-bg);
+      color: #6EE7B7;
+      border: 1px solid var(--accent-right-border);
+    }
+
+    .verdict-pill.wrong {
+      background: var(--accent-wrong-bg);
+      color: #FDA4AF;
+      border: 1px solid var(--accent-wrong-border);
+    }
+
+    .log-sub-text {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .log-grp-text {
+      color: var(--text-muted);
+      font-size: 11px;
+      display: block;
+    }
+
+    .btn-del-x {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+    }
+
+    .btn-del-x:hover {
+      color: var(--accent-wrong);
+      background: var(--accent-wrong-bg);
+      border-color: var(--accent-wrong-border);
+    }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    /* Status Toast */
+    .status-toast {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 40;
+      padding: 7px 11px;
+      border-radius: var(--radius-ctrl);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    .status-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-title">SAT <span>//</span> Q-BANK</span>
+
+        <div class="section-switch" role="tablist" aria-label="SAT Section">
+          <button id="tabRwBtn" type="button" role="tab" class="section-tab active" data-section="rw">
+            <span>Reading &amp; Writing</span>
+            <span id="rwTabCount" class="tab-count">0</span>
+          </button>
+          <button id="tabMathBtn" type="button" role="tab" class="section-tab" data-section="math">
+            <span>Math</span>
+            <span id="mathTabCount" class="tab-count">0</span>
+          </button>
+        </div>
+
+        <div class="shortcut-hint" aria-hidden="true">
+          <span><span class="keycap">Tab</span> section</span>
+          <span><span class="keycap">1</span>-<span class="keycap">4</span> group</span>
+          <span><span class="keycap">Q</span>-<span class="keycap">U</span> subtype</span>
+          <span><span class="keycap">J</span>/<span class="keycap">K</span> right/wrong</span>
+          <span><span class="keycap">Z</span> undo</span>
+        </div>
+      </div>
+
+      <div class="session-bar">
+        <select id="sessionSelect" class="ctrl-select" aria-label="Active training session"></select>
+
+        <input
+          id="newSessionInput"
+          type="text"
+          class="ctrl-input"
+          placeholder="New session name..."
+          aria-label="New session name"
+        />
+        <button id="createSessionBtn" type="button" class="btn-accent">+ New</button>
+        <button id="renameSessionBtn" type="button" class="btn-ghost" title="Rename active session">Rename</button>
+        <button id="deleteSessionBtn" type="button" class="btn-ghost danger" title="Delete active session">Delete</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Top Metric Strip (Active Section) -->
+    <section class="panel" style="overflow:hidden;" aria-label="Section Metrics">
+      <div id="metricStrip" class="metrics-grid"></div>
+    </section>
+
+    <!-- Two-Column Workbench -->
+    <main class="workbench">
+      <!-- Left Pane: Fast Question Logger -->
+      <section class="panel logger-sticky" aria-label="Log Question">
+        <div class="panel-header">
+          <span id="loggerHeaderTitle" class="panel-title">Log · Reading &amp; Writing</span>
+          <button id="undoBtn" type="button" class="btn-ghost" disabled>Undo (<span class="mono">Z</span>)</button>
+        </div>
+
+        <div class="panel-body" style="display:flex; flex-direction:column; gap:13px;">
+          <!-- Step 1: Main Group -->
+          <div class="step-block">
+            <div class="step-label-row">
+              <span class="step-label">1. Main Group</span>
+              <span id="activeGroupLabel" class="step-context"></span>
+            </div>
+            <div id="groupButtons" class="group-grid"></div>
+          </div>
+
+          <!-- Step 2: Subtype -->
+          <div class="step-block">
+            <div class="step-label-row">
+              <span class="step-label">2. Subtype</span>
+              <span id="activeSubtypeLabel" class="step-context"></span>
+            </div>
+            <div id="subtypeButtons" class="subtype-list"></div>
+          </div>
+
+          <!-- Optional Metadata Strip -->
+          <div class="meta-strip">
+            <input
+              id="qbIdInput"
+              type="text"
+              class="meta-id-input"
+              maxlength="24"
+              placeholder="Q-ID (opt)"
+              aria-label="Question Bank ID"
+            />
+
+            <div id="choiceSeg" class="mini-seg" role="group" aria-label="Answer choice"></div>
+
+            <div class="mini-seg" role="group" aria-label="Difficulty">
+              <button type="button" class="mini-seg-btn" data-diff="E" title="Easy">E</button>
+              <button type="button" class="mini-seg-btn" data-diff="M" title="Medium">M</button>
+              <button type="button" class="mini-seg-btn" data-diff="H" title="Hard">H</button>
+            </div>
+          </div>
+
+          <!-- Verdict Buttons -->
+          <div class="step-block">
+            <div class="step-label-row">
+              <span class="step-label">3. Verdict</span>
+              <span id="sessionNameHint" class="step-context mono"></span>
+            </div>
+            <div class="verdict-grid">
+              <button id="rightBtn" type="button" class="verdict-btn verdict-right">
+                <span>✓ RIGHT</span>
+                <span class="verdict-keys">J / →</span>
+              </button>
+              <button id="wrongBtn" type="button" class="verdict-btn verdict-wrong">
+                <span>✗ WRONG</span>
+                <span class="verdict-keys">K / ←</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Pane: Breakdown Matrix & Recent Session Log -->
+      <section class="analytics-stack" aria-label="Analytics and Session Log">
+        <!-- Performance Breakdown Matrix -->
+        <div class="panel">
+          <div class="panel-header">
+            <span id="matrixTitle" class="panel-title">Reading &amp; Writing Breakdown</span>
+            <div class="matrix-controls">
+              <button id="filterAllBtn" type="button" class="filter-chip active">All</button>
+              <button id="filterWeakBtn" type="button" class="filter-chip">Weak (&lt;65%)</button>
+              <button id="filterActiveSessionBtn" type="button" class="filter-chip">In Session</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Group / Subtype</th>
+                  <th class="num">Session (R/T &amp; %)</th>
+                  <th class="num">All-Time (R/T &amp; %)</th>
+                  <th class="num bar-cell">All-Time Bar</th>
+                </tr>
+              </thead>
+              <tbody id="matrixBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Session Log Table -->
+        <div class="panel">
+          <div class="panel-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="panel-title">Recent Session Log</span>
+              <span id="logCountMeta" class="mono" style="font-size:11px; color:var(--text-muted);"></span>
+            </div>
+            <div class="matrix-controls">
+              <button id="logFilterAllBtn" type="button" class="filter-chip active">All</button>
+              <button id="logFilterWrongBtn" type="button" class="filter-chip">Wrong Only</button>
+            </div>
+          </div>
+
+          <div id="logContainer" class="log-table-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="status-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'sat_qbank_workbench_v3';
+      const SUBTYPE_HOTKEYS = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U'];
+
+      const SECTIONS = {
+        rw: {
+          id: 'rw',
+          label: 'Reading & Writing',
+          shortLabel: 'R&W',
+          choices: ['A', 'B', 'C', 'D'],
+          groups: [
+            {
+              id: 'rw-craft',
+              name: 'Craft and Structure',
+              key: '1',
+              subtypes: [
+                'Words in Context',
+                'Text Structure and Purpose',
+                'Cross-Text Connections'
+              ]
+            },
+            {
+              id: 'rw-info',
+              name: 'Information and Ideas',
+              key: '2',
+              subtypes: [
+                'Central Ideas and Details',
+                'Command of Evidence (Textual)',
+                'Command of Evidence (Quantitative)',
+                'Inferences'
+              ]
+            },
+            {
+              id: 'rw-conventions',
+              name: 'Standard English Conventions',
+              key: '3',
+              subtypes: [
+                'Boundaries',
+                'Form, Structure, and Sense'
+              ]
+            },
+            {
+              id: 'rw-expression',
+              name: 'Expression of Ideas',
+              key: '4',
+              subtypes: [
+                'Rhetorical Synthesis',
+                'Transitions'
+              ]
+            }
+          ]
+        },
+        math: {
+          id: 'math',
+          label: 'Math',
+          shortLabel: 'MATH',
+          choices: ['A', 'B', 'C', 'D', 'SPR'],
+          groups: [
+            {
+              id: 'math-algebra',
+              name: 'Algebra',
+              key: '1',
+              subtypes: [
+                'Linear equations in one variable',
+                'Linear functions',
+                'Linear equations in two variables',
+                'Systems of two linear equations in two variables',
+                'Linear inequalities in one or two variables'
+              ]
+            },
+            {
+              id: 'math-advanced',
+              name: 'Advanced Math',
+              key: '2',
+              subtypes: [
+                'Nonlinear functions',
+                'Nonlinear equations in one variable and systems of equations in two variables',
+                'Equivalent expressions'
+              ]
+            },
+            {
+              id: 'math-psda',
+              name: 'Problem-Solving and Data Analysis',
+              key: '3',
+              subtypes: [
+                'Ratios, rates, proportional relationships, and units',
+                'Percentages',
+                'One-variable data: Distributions and measures of center and spread',
+                'Two-variable data: Models and scatterplots',
+                'Probability and conditional probability',
+                'Inference from sample statistics and margin of error',
+                'Evaluating statistical claims: Observational studies and experiments'
+              ]
+            },
+            {
+              id: 'math-geom',
+              name: 'Geometry and Trigonometry',
+              key: '4',
+              subtypes: [
+                'Area and volume',
+                'Lines, angles, and triangles',
+                'Right triangles and trigonometry',
+                'Circles'
+              ]
+            }
+          ]
+        }
+      };
+
+      function makeDefaultSession(index = 1) {
+        return {
+          id: 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          name: `Session ${index}`,
+          createdAt: Date.now()
+        };
+      }
+
+      function createInitialState() {
+        const first = makeDefaultSession(1);
+        return {
+          sessions: [first],
+          activeSessionId: first.id,
+          entries: [],
+          activeSection: 'rw',
+          selectionBySection: {
+            rw: {
+              groupId: SECTIONS.rw.groups[0].id,
+              subtype: SECTIONS.rw.groups[0].subtypes[0]
+            },
+            math: {
+              groupId: SECTIONS.math.groups[0].id,
+              subtype: SECTIONS.math.groups[0].subtypes[0]
+            }
+          },
+          selectedChoice: '',
+          selectedDifficulty: '',
+          matrixFilter: 'all', // 'all' | 'weak' | 'active'
+          logFilter: 'all' // 'all' | 'wrong'
+        };
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          const base = createInitialState();
+
+          const sessions = Array.isArray(parsed.sessions) && parsed.sessions.length > 0
+            ? parsed.sessions
+            : base.sessions;
+          const activeSessionId = sessions.some(s => s.id === parsed.activeSessionId)
+            ? parsed.activeSessionId
+            : sessions[0].id;
+          const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+          const activeSection = parsed.activeSection === 'math' ? 'math' : 'rw';
+
+          const selBySec = { rw: {}, math: {} };
+          for (const secKey of ['rw', 'math']) {
+            const secDef = SECTIONS[secKey];
+            const savedSel = parsed.selectionBySection && parsed.selectionBySection[secKey];
+            const grp = secDef.groups.find(g => g.id === (savedSel && savedSel.groupId)) || secDef.groups[0];
+            const sub = grp.subtypes.includes(savedSel && savedSel.subtype)
+              ? savedSel.subtype
+              : grp.subtypes[0];
+            selBySec[secKey] = { groupId: grp.id, subtype: sub };
+          }
+
+          const validChoices = SECTIONS[activeSection].choices;
+          const selectedChoice = validChoices.includes(parsed.selectedChoice) ? parsed.selectedChoice : '';
+
+          return {
+            sessions,
+            activeSessionId,
+            entries,
+            activeSection,
+            selectionBySection: selBySec,
+            selectedChoice,
+            selectedDifficulty: ['E', 'M', 'H'].includes(parsed.selectedDifficulty) ? parsed.selectedDifficulty : '',
+            matrixFilter: ['all', 'weak', 'active'].includes(parsed.matrixFilter) ? parsed.matrixFilter : 'all',
+            logFilter: parsed.logFilter === 'wrong' ? 'wrong' : 'all'
+          };
+        } catch (_err) {
+          return createInitialState();
+        }
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          showToast('Local storage unavailable');
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('visible');
+        }, 1600);
+      }
+
+      function getActiveSectionObj() {
+        return SECTIONS[state.activeSection] || SECTIONS.rw;
+      }
+
+      function getActiveSession() {
+        return state.sessions.find(s => s.id === state.activeSessionId) || state.sessions[0];
+      }
+
+      function getSelectedGroupAndSubtype() {
+        const sec = getActiveSectionObj();
+        const sel = state.selectionBySection[sec.id];
+        const group = sec.groups.find(g => g.id === sel.groupId) || sec.groups[0];
+        const subtype = group.subtypes.includes(sel.subtype) ? sel.subtype : group.subtypes[0];
+        return { group, subtype };
+      }
+
+      function calcStats(list) {
+        const total = list.length;
+        let right = 0;
+        for (let i = 0; i < total; i++) {
+          if (list[i].isRight) right++;
+        }
+        const wrong = total - right;
+        const pct = total > 0 ? Math.round((right / total) * 100) : null;
+        return { total, right, wrong, pct };
+      }
+
+      function formatPct(pct) {
+        return pct === null ? '—' : `${pct}%`;
+      }
+
+      function pctColorClass(pct, total) {
+        if (total === 0 || pct === null) return 'pct-none';
+        if (pct >= 80) return 'pct-high';
+        if (pct >= 65) return 'pct-mid';
+        return 'pct-low';
+      }
+
+      function barColor(pct, total) {
+        if (total === 0 || pct === null) return '#2A303C';
+        if (pct >= 80) return '#10B981';
+        if (pct >= 65) return '#F59E0B';
+        return '#F43F5E';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Section & Selection Actions
+      function switchSection(sectionId) {
+        if (!SECTIONS[sectionId] || state.activeSection === sectionId) return;
+        state.activeSection = sectionId;
+        const allowedChoices = SECTIONS[sectionId].choices;
+        if (!allowedChoices.includes(state.selectedChoice)) {
+          state.selectedChoice = '';
+        }
+        persistState();
+        renderAll();
+      }
+
+      function selectGroup(groupId) {
+        const sec = getActiveSectionObj();
+        const group = sec.groups.find(g => g.id === groupId);
+        if (!group) return;
+        const cur = state.selectionBySection[sec.id];
+        cur.groupId = group.id;
+        if (!group.subtypes.includes(cur.subtype)) {
+          cur.subtype = group.subtypes[0];
+        }
+        persistState();
+        renderLogger();
+        renderMatrix();
+      }
+
+      function selectSubtype(subtypeName) {
+        const sec = getActiveSectionObj();
+        const group = sec.groups.find(g => g.subtypes.includes(subtypeName));
+        if (!group) return;
+        state.selectionBySection[sec.id] = {
+          groupId: group.id,
+          subtype: subtypeName
+        };
+        persistState();
+        renderLogger();
+        renderMatrix();
+      }
+
+      function logVerdict(isRight) {
+        const sec = getActiveSectionObj();
+        const { group, subtype } = getSelectedGroupAndSubtype();
+        const qbIdEl = document.getElementById('qbIdInput');
+        const qbId = qbIdEl.value.trim();
+
+        const entry = {
+          id: 'q_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+          sessionId: state.activeSessionId,
+          section: sec.id,
+          groupId: group.id,
+          groupName: group.name,
+          subtype,
+          isRight: Boolean(isRight),
+          qbId,
+          choice: state.selectedChoice,
+          difficulty: state.selectedDifficulty,
+          timestamp: Date.now()
+        };
+
+        state.entries.push(entry);
+        qbIdEl.value = '';
+        persistState();
+        renderAll();
+
+        const btn = document.getElementById(isRight ? 'rightBtn' : 'wrongBtn');
+        btn.classList.remove('flash-pulse');
+        void btn.offsetWidth;
+        btn.classList.add('flash-pulse');
+
+        showToast(`${sec.shortLabel} · ${isRight ? 'RIGHT' : 'WRONG'} · ${subtype}`);
+      }
+
+      function undoLastInSession() {
+        for (let i = state.entries.length - 1; i >= 0; i--) {
+          if (state.entries[i].sessionId === state.activeSessionId) {
+            const removed = state.entries.splice(i, 1)[0];
+            persistState();
+            renderAll();
+            showToast(`Undid ${removed.isRight ? 'RIGHT' : 'WRONG'} · ${removed.subtype}`);
+            return;
+          }
+        }
+      }
+
+      function deleteEntry(entryId) {
+        const idx = state.entries.findIndex(e => e.id === entryId);
+        if (idx === -1) return;
+        state.entries.splice(idx, 1);
+        persistState();
+        renderAll();
+        showToast('Entry removed');
+      }
+
+      // Session Actions
+      function createSession() {
+        const input = document.getElementById('newSessionInput');
+        const rawName = input.value.trim();
+        const nextNum = state.sessions.length + 1;
+        const sess = makeDefaultSession(nextNum);
+        if (rawName) sess.name = rawName;
+
+        state.sessions.unshift(sess);
+        state.activeSessionId = sess.id;
+        input.value = '';
+        persistState();
+        renderAll();
+        showToast(`Active: ${sess.name}`);
+      }
+
+      function renameActiveSession() {
+        const sess = getActiveSession();
+        if (!sess) return;
+        const input = document.getElementById('newSessionInput');
+        const typed = input.value.trim();
+        if (typed) {
+          sess.name = typed;
+          input.value = '';
+          persistState();
+          renderAll();
+          showToast(`Renamed to ${sess.name}`);
+        } else {
+          input.value = sess.name;
+          input.focus();
+          input.select();
+          showToast('Type new name, then click Rename');
+        }
+      }
+
+      function deleteActiveSession() {
+        const sess = getActiveSession();
+        if (!sess) return;
+        state.entries = state.entries.filter(e => e.sessionId !== sess.id);
+        state.sessions = state.sessions.filter(s => s.id !== sess.id);
+
+        if (state.sessions.length === 0) {
+          const fresh = makeDefaultSession(1);
+          state.sessions = [fresh];
+          state.activeSessionId = fresh.id;
+        } else {
+          state.activeSessionId = state.sessions[0].id;
+        }
+
+        persistState();
+        renderAll();
+        showToast(`Deleted "${sess.name}"`);
+      }
+
+      // Rendering
+      function renderTopBar() {
+        const rwSessionCount = state.entries.filter(
+          e => e.sessionId === state.activeSessionId && (e.section || 'rw') === 'rw'
+        ).length;
+        const mathSessionCount = state.entries.filter(
+          e => e.sessionId === state.activeSessionId && e.section === 'math'
+        ).length;
+
+        document.getElementById('tabRwBtn').classList.toggle('active', state.activeSection === 'rw');
+        document.getElementById('tabMathBtn').classList.toggle('active', state.activeSection === 'math');
+        document.getElementById('rwTabCount').textContent = rwSessionCount;
+        document.getElementById('mathTabCount').textContent = mathSessionCount;
+
+        const select = document.getElementById('sessionSelect');
+        select.innerHTML = state.sessions.map(s => {
+          const count = state.entries.filter(e => e.sessionId === s.id).length;
+          return `<option value="${escapeHtml(s.id)}" ${s.id === state.activeSessionId ? 'selected' : ''}>${escapeHtml(s.name)} (${count})</option>`;
+        }).join('');
+
+        const activeSess = getActiveSession();
+        document.getElementById('sessionNameHint').textContent = activeSess ? activeSess.name : '';
+      }
+
+      function renderMetricStrip() {
+        const sec = getActiveSectionObj();
+        const sectionAllEntries = state.entries.filter(e => (e.section || 'rw') === sec.id);
+        const sectionSessionEntries = sectionAllEntries.filter(e => e.sessionId === state.activeSessionId);
+
+        const sessStat = calcStats(sectionSessionEntries);
+        const allStat = calcStats(sectionAllEntries);
+
+        // Compute weakest subtype in active section (All-Time first, fallback to Session)
+        const allSubtypes = sec.groups.flatMap(g => g.subtypes);
+        let weakest = null;
+        for (const sub of allSubtypes) {
+          const st = calcStats(sectionAllEntries.filter(e => e.subtype === sub));
+          if (st.total > 0) {
+            if (
+              !weakest ||
+              st.pct < weakest.pct ||
+              (st.pct === weakest.pct && st.wrong > weakest.wrong)
+            ) {
+              weakest = { name: sub, ...st };
+            }
+          }
+        }
+
+        // Compute current session streak (for active section)
+        let streakCount = 0;
+        let streakType = null;
+        for (let i = sectionSessionEntries.length - 1; i >= 0; i--) {
+          const curRight = sectionSessionEntries[i].isRight;
+          if (streakType === null) {
+            streakType = curRight;
+            streakCount = 1;
+          } else if (curRight === streakType) {
+            streakCount++;
+          } else {
+            break;
+          }
+        }
+
+        const totalCombinedSession = state.entries.filter(e => e.sessionId === state.activeSessionId).length;
+        const totalCombinedAll = state.entries.length;
+
+        const streakValue = streakCount > 0
+          ? `${streakCount}${streakType ? 'R' : 'W'}`
+          : '0';
+        const streakColor = streakCount === 0
+          ? 'var(--text-muted)'
+          : (streakType ? 'var(--accent-right)' : 'var(--accent-wrong)');
+
+        document.getElementById('metricStrip').innerHTML = `
+          <div class="metric-cell">
+            <span class="metric-label">${escapeHtml(sec.shortLabel)} · Session Accuracy</span>
+            <div class="metric-value-row">
+              <span class="metric-primary ${pctColorClass(sessStat.pct, sessStat.total)}">${formatPct(sessStat.pct)}</span>
+              <span class="metric-secondary">${sessStat.right}/${sessStat.total}</span>
+            </div>
+            <span class="metric-sub-caption">${sessStat.right} right · ${sessStat.wrong} wrong</span>
+          </div>
+
+          <div class="metric-cell">
+            <span class="metric-label">${escapeHtml(sec.shortLabel)} · All-Time Accuracy</span>
+            <div class="metric-value-row">
+              <span class="metric-primary ${pctColorClass(allStat.pct, allStat.total)}">${formatPct(allStat.pct)}</span>
+              <span class="metric-secondary">${allStat.right}/${allStat.total}</span>
+            </div>
+            <span class="metric-sub-caption">${allStat.right} right · ${allStat.wrong} wrong</span>
+          </div>
+
+          <div class="metric-cell">
+            <span class="metric-label">${escapeHtml(sec.shortLabel)} · Weakest Subtype</span>
+            <div class="metric-value-row">
+              <span class="metric-primary text-mode" title="${weakest ? escapeHtml(weakest.name) : ''}">${weakest ? escapeHtml(weakest.name) : '—'}</span>
+              <span class="metric-secondary ${weakest ? pctColorClass(weakest.pct, weakest.total) : 'pct-none'}">${weakest ? `${weakest.pct}% (${weakest.right}/${weakest.total})` : ''}</span>
+            </div>
+            <span class="metric-sub-caption">${weakest ? (weakest.pct < 65 ? 'Priority drill target (<65%)' : 'Lowest accuracy subtype') : 'Log questions to detect'}</span>
+          </div>
+
+          <div class="metric-cell">
+            <span class="metric-label">Session Streak &amp; Count</span>
+            <div class="metric-value-row">
+              <span class="metric-primary" style="color:${streakColor};">${streakValue}</span>
+              <span class="metric-secondary">${sessStat.total} ${sec.shortLabel} / ${totalCombinedSession} SAT</span>
+            </div>
+            <span class="metric-sub-caption">All-Time SAT Total: ${totalCombinedAll} logged</span>
+          </div>
+        `;
+      }
+
+      function renderLogger() {
+        const sec = getActiveSectionObj();
+        const { group, subtype } = getSelectedGroupAndSubtype();
+
+        const sectionAllEntries = state.entries.filter(e => (e.section || 'rw') === sec.id);
+        const sessionAllEntries = state.entries.filter(e => e.sessionId === state.activeSessionId);
+
+        document.getElementById('loggerHeaderTitle').textContent = `Log · ${sec.label}`;
+        document.getElementById('activeGroupLabel').textContent = group.name;
+        document.getElementById('activeSubtypeLabel').textContent = subtype;
+        document.getElementById('undoBtn').disabled = sessionAllEntries.length === 0;
+
+        // Main Group Buttons
+        const groupContainer = document.getElementById('groupButtons');
+        groupContainer.innerHTML = sec.groups.map(g => {
+          const gStat = calcStats(sectionAllEntries.filter(e => e.groupId === g.id));
+          const active = g.id === group.id;
+          return `
+            <button type="button" class="group-btn ${active ? 'active' : ''}" data-group-id="${g.id}">
+              <span class="group-btn-left">
+                <span class="group-key">${g.key}</span>
+                <span class="group-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
+              </span>
+              <span class="group-acc ${pctColorClass(gStat.pct, gStat.total)}">${gStat.total > 0 ? gStat.pct + '%' : '—'}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Subtype Buttons (live All-Time % on each subtype button)
+        const subtypeContainer = document.getElementById('subtypeButtons');
+        subtypeContainer.innerHTML = group.subtypes.map((sub, idx) => {
+          const sStat = calcStats(sectionAllEntries.filter(e => e.subtype === sub));
+          const active = sub === subtype;
+          const hk = SUBTYPE_HOTKEYS[idx] || '';
+          return `
+            <button type="button" class="subtype-btn ${active ? 'active' : ''}" data-subtype="${escapeHtml(sub)}">
+              <span class="subtype-left">
+                <span class="subtype-key">${hk}</span>
+                <span class="subtype-title">${escapeHtml(sub)}</span>
+              </span>
+              <span class="subtype-metrics">
+                <span class="subtype-fraction">${sStat.right}/${sStat.total}</span>
+                <span class="subtype-pct ${pctColorClass(sStat.pct, sStat.total)}">${formatPct(sStat.pct)}</span>
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        // Choice Buttons (A-D for R&W, A-D + SPR for Math)
+        const choiceSeg = document.getElementById('choiceSeg');
+        choiceSeg.innerHTML = sec.choices.map(ch => `
+          <button
+            type="button"
+            class="mini-seg-btn ${state.selectedChoice === ch ? 'active' : ''}"
+            data-choice="${ch}"
+            title="${ch === 'SPR' ? 'Student-Produced Response' : 'Choice ' + ch}"
+          >${ch}</button>
+        `).join('');
+
+        // Difficulty active states
+        document.querySelectorAll('[data-diff]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-diff') === state.selectedDifficulty);
+        });
+      }
+
+      function renderMatrix() {
+        const sec = getActiveSectionObj();
+        const { subtype: selectedSubtype } = getSelectedGroupAndSubtype();
+
+        document.getElementById('matrixTitle').textContent = `${sec.label} Breakdown`;
+        document.getElementById('filterAllBtn').classList.toggle('active', state.matrixFilter === 'all');
+        document.getElementById('filterWeakBtn').classList.toggle('active', state.matrixFilter === 'weak');
+        document.getElementById('filterActiveSessionBtn').classList.toggle('active', state.matrixFilter === 'active');
+
+        const sectionAllEntries = state.entries.filter(e => (e.section || 'rw') === sec.id);
+        const sectionSessionEntries = sectionAllEntries.filter(e => e.sessionId === state.activeSessionId);
+
+        const tbody = document.getElementById('matrixBody');
+        let html = '';
+
+        for (const group of sec.groups) {
+          const gSess = calcStats(sectionSessionEntries.filter(e => e.groupId === group.id));
+          const gAll = calcStats(sectionAllEntries.filter(e => e.groupId === group.id));
+
+          const matchingSubtypes = group.subtypes.filter(sub => {
+            const subSess = calcStats(sectionSessionEntries.filter(e => e.subtype === sub));
+            const subAll = calcStats(sectionAllEntries.filter(e => e.subtype === sub));
+
+            if (state.matrixFilter === 'weak') {
+              return subAll.total > 0 && subAll.pct < 65;
+            }
+            if (state.matrixFilter === 'active') {
+              return subSess.total > 0;
+            }
+            return true;
+          });
+
+          if (matchingSubtypes.length === 0) continue;
+
+          html += `
+            <tr class="group-row">
+              <td>${escapeHtml(group.name)}</td>
+              <td class="num">
+                <span>${gSess.right}/${gSess.total}</span>
+                <span class="${pctColorClass(gSess.pct, gSess.total)}" style="margin-left:6px;">${formatPct(gSess.pct)}</span>
+              </td>
+              <td class="num">
+                <span>${gAll.right}/${gAll.total}</span>
+                <span class="${pctColorClass(gAll.pct, gAll.total)}" style="margin-left:6px;">${formatPct(gAll.pct)}</span>
+              </td>
+              <td class="num bar-cell">
+                <div class="mini-bar">
+                  <div class="mini-bar-fill" style="width:${gAll.pct || 0}%; background:${barColor(gAll.pct, gAll.total)};"></div>
+                </div>
+              </td>
+            </tr>
+          `;
+
+          for (const sub of matchingSubtypes) {
+            const sStat = calcStats(sectionSessionEntries.filter(e => e.subtype === sub));
+            const aStat = calcStats(sectionAllEntries.filter(e => e.subtype === sub));
+            const isWeak = aStat.total > 0 && aStat.pct < 65;
+            const isSelected = sub === selectedSubtype;
+
+            html += `
+              <tr class="subtype-row ${isSelected ? 'selected-row' : ''}">
+                <td>
+                  <button type="button" class="subtype-link" data-matrix-subtype="${escapeHtml(sub)}">
+                    <span>${escapeHtml(sub)}</span>
+                    ${isWeak ? '<span class="weak-tag">WEAK</span>' : ''}
+                  </button>
+                </td>
+                <td class="num">
+                  <span>${sStat.right}/${sStat.total}</span>
+                  <span class="${pctColorClass(sStat.pct, sStat.total)}" style="margin-left:6px;">${formatPct(sStat.pct)}</span>
+                </td>
+                <td class="num">
+                  <span>${aStat.right}/${aStat.total}</span>
+                  <span class="${pctColorClass(aStat.pct, aStat.total)}" style="margin-left:6px;">${formatPct(aStat.pct)}</span>
+                </td>
+                <td class="num bar-cell">
+                  <div class="mini-bar">
+                    <div class="mini-bar-fill" style="width:${aStat.pct || 0}%; background:${barColor(aStat.pct, aStat.total)};"></div>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+        }
+
+        if (!html) {
+          const msg = state.matrixFilter === 'weak'
+            ? `No ${sec.shortLabel} subtypes below 65% all-time accuracy.`
+            : `No ${sec.shortLabel} subtypes logged in the active session yet.`;
+          html = `<tr><td colspan="4"><div class="empty-state">${msg}</div></td></tr>`;
+        }
+
+        tbody.innerHTML = html;
+      }
+
+      function renderSessionLog() {
+        document.getElementById('logFilterAllBtn').classList.toggle('active', state.logFilter === 'all');
+        document.getElementById('logFilterWrongBtn').classList.toggle('active', state.logFilter === 'wrong');
+
+        const sessionEntries = state.entries.filter(e => e.sessionId === state.activeSessionId);
+        const filtered = state.logFilter === 'wrong'
+          ? sessionEntries.filter(e => !e.isRight)
+          : sessionEntries;
+
+        document.getElementById('logCountMeta').textContent = `${filtered.length} / ${sessionEntries.length}`;
+
+        const container = document.getElementById('logContainer');
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <strong>${sessionEntries.length === 0 ? 'No questions in this session' : 'No wrong answers in this session'}</strong>
+              ${sessionEntries.length === 0 ? 'Choose a group &amp; subtype on the left and press ✓ RIGHT or ✗ WRONG.' : 'Switch filter to All to view logged questions.'}
+            </div>
+          `;
+          return;
+        }
+
+        const reversed = [...filtered].reverse();
+
+        container.innerHTML = `
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Sec</th>
+                <th>Q-ID</th>
+                <th>Group / Subtype</th>
+                <th>Choice</th>
+                <th>Diff</th>
+                <th>Result</th>
+                <th style="text-align:right;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${reversed.map(entry => {
+                const isMath = entry.section === 'math';
+                return `
+                  <tr>
+                    <td><span class="sec-badge ${isMath ? 'math' : ''}">${isMath ? 'MATH' : 'R&amp;W'}</span></td>
+                    <td class="mono" style="color:var(--text-secondary);">${entry.qbId ? escapeHtml(entry.qbId) : '—'}</td>
+                    <td>
+                      <span class="log-sub-text">${escapeHtml(entry.subtype)}</span>
+                      <span class="log-grp-text">${escapeHtml(entry.groupName)}</span>
+                    </td>
+                    <td class="mono" style="color:var(--text-secondary);">${entry.choice ? escapeHtml(entry.choice) : '—'}</td>
+                    <td class="mono" style="color:var(--text-secondary);">${entry.difficulty ? escapeHtml(entry.difficulty) : '—'}</td>
+                    <td>
+                      <span class="verdict-pill ${entry.isRight ? 'right' : 'wrong'}">${entry.isRight ? '✓ RIGHT' : '✗ WRONG'}</span>
+                    </td>
+                    <td style="text-align:right;">
+                      <button type="button" class="btn-del-x" data-delete-entry="${escapeHtml(entry.id)}" title="Delete entry">×</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function renderAll() {
+        renderTopBar();
+        renderMetricStrip();
+        renderLogger();
+        renderMatrix();
+        renderSessionLog();
+      }
+
+      // Event Bindings
+      function bindEvents() {
+        document.getElementById('tabRwBtn').addEventListener('click', () => switchSection('rw'));
+        document.getElementById('tabMathBtn').addEventListener('click', () => switchSection('math'));
+
+        document.getElementById('sessionSelect').addEventListener('change', (e) => {
+          state.activeSessionId = e.target.value;
+          persistState();
+          renderAll();
+        });
+
+        document.getElementById('createSessionBtn').addEventListener('click', createSession);
+        document.getElementById('newSessionInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            createSession();
+          }
+        });
+
+        document.getElementById('renameSessionBtn').addEventListener('click', renameActiveSession);
+        document.getElementById('deleteSessionBtn').addEventListener('click', deleteActiveSession);
+
+        document.getElementById('groupButtons').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-group-id]');
+          if (btn) selectGroup(btn.getAttribute('data-group-id'));
+        });
+
+        document.getElementById('subtypeButtons').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-subtype]');
+          if (btn) selectSubtype(btn.getAttribute('data-subtype'));
+        });
+
+        document.getElementById('matrixBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-matrix-subtype]');
+          if (btn) selectSubtype(btn.getAttribute('data-matrix-subtype'));
+        });
+
+        document.getElementById('choiceSeg').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-choice]');
+          if (!btn) return;
+          const val = btn.getAttribute('data-choice');
+          state.selectedChoice = state.selectedChoice === val ? '' : val;
+          persistState();
+          renderLogger();
+        });
+
+        document.querySelectorAll('[data-diff]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-diff');
+            state.selectedDifficulty = state.selectedDifficulty === val ? '' : val;
+            persistState();
+            renderLogger();
+          });
+        });
+
+        document.getElementById('rightBtn').addEventListener('click', () => logVerdict(true));
+        document.getElementById('wrongBtn').addEventListener('click', () => logVerdict(false));
+        document.getElementById('undoBtn').addEventListener('click', undoLastInSession);
+
+        document.getElementById('filterAllBtn').addEventListener('click', () => {
+          state.matrixFilter = 'all';
+          persistState();
+          renderMatrix();
+        });
+
+        document.getElementById('filterWeakBtn').addEventListener('click', () => {
+          state.matrixFilter = 'weak';
+          persistState();
+          renderMatrix();
+        });
+
+        document.getElementById('filterActiveSessionBtn').addEventListener('click', () => {
+          state.matrixFilter = 'active';
+          persistState();
+          renderMatrix();
+        });
+
+        document.getElementById('logFilterAllBtn').addEventListener('click', () => {
+          state.logFilter = 'all';
+          persistState();
+          renderSessionLog();
+        });
+
+        document.getElementById('logFilterWrongBtn').addEventListener('click', () => {
+          state.logFilter = 'wrong';
+          persistState();
+          renderSessionLog();
+        });
+
+        document.getElementById('logContainer').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-entry]');
+          if (delBtn) deleteEntry(delBtn.getAttribute('data-delete-entry'));
+        });
+
+        // Keyboard shortcuts when not focused on an input/select
+        document.addEventListener('keydown', (e) => {
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            switchSection(state.activeSection === 'rw' ? 'math' : 'rw');
+            return;
+          }
+
+          const key = e.key.toUpperCase();
+
+          if (key === '1' || key === '2' || key === '3' || key === '4') {
+            const sec = getActiveSectionObj();
+            const idx = Number(key) - 1;
+            if (sec.groups[idx]) {
+              e.preventDefault();
+              selectGroup(sec.groups[idx].id);
+            }
+            return;
+          }
+
+          const subIdx = SUBTYPE_HOTKEYS.indexOf(key);
+          if (subIdx !== -1) {
+            const { group } = getSelectedGroupAndSubtype();
+            if (group.subtypes[subIdx]) {
+              e.preventDefault();
+              selectSubtype(group.subtypes[subIdx]);
+            }
+            return;
+          }
+
+          if (key === 'J' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            logVerdict(true);
+            return;
+          }
+
+          if (key === 'K' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            logVerdict(false);
+            return;
+          }
+
+          if (key === 'Z') {
+            e.preventDefault();
+            undoLastInSession();
+          }
+        });
+      }
+
+      persistState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

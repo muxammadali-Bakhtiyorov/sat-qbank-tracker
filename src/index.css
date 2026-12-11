@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #F7F7F5;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F2F1ED;
+    --border-hairline: #E5E4DF;
+    --border-strong: #CECCC4;
+    --ink-primary: #141413;
+    --ink-secondary: #575652;
+    --ink-muted: #84827B;
+    --accent: #1D4ED8;
+    --accent-soft: #EFF4FF;
+    --right-ink: #15803D;
+    --right-bg: #F0FDF4;
+    --right-border: #BBF7D0;
+    --wrong-ink: #BE123C;
+    --wrong-bg: #FFF1F2;
+    --wrong-border: #FECDD3;
+    --warn-ink: #B45309;
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg-canvas: #0D0E11;
+    --bg-surface: #14161A;
+    --bg-subtle: #1B1E24;
+    --border-hairline: #23262E;
+    --border-strong: #343844;
+    --ink-primary: #F1F2F4;
+    --ink-secondary: #A1A6B2;
+    --ink-muted: #6C727F;
+    --accent: #60A5FA;
+    --accent-soft: rgba(59, 130, 246, 0.12);
+    --right-ink: #34D399;
+    --right-bg: rgba(16, 185, 129, 0.10);
+    --right-border: rgba(16, 185, 129, 0.28);
+    --wrong-ink: #FB7185;
+    --wrong-bg: rgba(244, 63, 94, 0.10);
+    --wrong-border: rgba(244, 63, 94, 0.28);
+    --warn-ink: #FBBF24;
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .font-mono-tabular {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
