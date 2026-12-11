@@ -7,12 +7,18 @@ export const SAT_SECTIONS: Record<SectionId, SectionDefinition> = {
     id: 'rw',
     label: 'Reading & Writing',
     shortLabel: 'R&W',
+    totalQuestions: 54,
+    scoredQuestions: 50,
+    moduleSplit: '2 adaptive modules × 27 questions (64 min)',
     choices: ['A', 'B', 'C', 'D'],
     groups: [
       {
         id: 'rw-craft',
         name: 'Craft and Structure',
         key: '1',
+        weight: 0.28,
+        questionRange: '13–15 Qs',
+        description: 'Vocabulary in context, rhetorical purpose, and cross-text synthesis.',
         subtypes: [
           'Words in Context',
           'Text Structure and Purpose',
@@ -23,6 +29,9 @@ export const SAT_SECTIONS: Record<SectionId, SectionDefinition> = {
         id: 'rw-info',
         name: 'Information and Ideas',
         key: '2',
+        weight: 0.26,
+        questionRange: '12–14 Qs',
+        description: 'Central claims, textual/quantitative evidence, and logical inference.',
         subtypes: [
           'Central Ideas and Details',
           'Command of Evidence (Textual)',
@@ -34,6 +43,9 @@ export const SAT_SECTIONS: Record<SectionId, SectionDefinition> = {
         id: 'rw-conventions',
         name: 'Standard English Conventions',
         key: '3',
+        weight: 0.26,
+        questionRange: '11–15 Qs',
+        description: 'Clause boundaries, punctuation, verb agreement, and modifiers.',
         subtypes: [
           'Boundaries',
           'Form, Structure, and Sense',
@@ -43,6 +55,9 @@ export const SAT_SECTIONS: Record<SectionId, SectionDefinition> = {
         id: 'rw-expression',
         name: 'Expression of Ideas',
         key: '4',
+        weight: 0.20,
+        questionRange: '8–12 Qs',
+        description: 'Rhetorical goal synthesis from notes and logical transitions.',
         subtypes: [
           'Rhetorical Synthesis',
           'Transitions',
@@ -54,12 +69,18 @@ export const SAT_SECTIONS: Record<SectionId, SectionDefinition> = {
     id: 'math',
     label: 'Math',
     shortLabel: 'Math',
+    totalQuestions: 44,
+    scoredQuestions: 40,
+    moduleSplit: '2 adaptive modules × 22 questions (70 min)',
     choices: ['A', 'B', 'C', 'D', 'SPR'],
     groups: [
       {
         id: 'math-algebra',
         name: 'Algebra',
         key: '1',
+        weight: 0.35,
+        questionRange: '13–15 Qs',
+        description: 'Linear equations, inequalities, systems, and linear modeling.',
         subtypes: [
           'Linear equations in one variable',
           'Linear functions',
@@ -72,6 +93,9 @@ export const SAT_SECTIONS: Record<SectionId, SectionDefinition> = {
         id: 'math-advanced',
         name: 'Advanced Math',
         key: '2',
+        weight: 0.35,
+        questionRange: '13–15 Qs',
+        description: 'Quadratics, exponentials, polynomials, radicals, and equivalent forms.',
         subtypes: [
           'Nonlinear functions',
           'Nonlinear equations in one variable and systems of equations in two variables',
@@ -82,6 +106,9 @@ export const SAT_SECTIONS: Record<SectionId, SectionDefinition> = {
         id: 'math-psda',
         name: 'Problem-Solving and Data Analysis',
         key: '3',
+        weight: 0.15,
+        questionRange: '5–7 Qs',
+        description: 'Ratios, percentages, scatterplots, probability, and statistical inference.',
         subtypes: [
           'Ratios, rates, proportional relationships, and units',
           'Percentages',
@@ -96,6 +123,9 @@ export const SAT_SECTIONS: Record<SectionId, SectionDefinition> = {
         id: 'math-geom',
         name: 'Geometry and Trigonometry',
         key: '4',
+        weight: 0.15,
+        questionRange: '5–7 Qs',
+        description: 'Area, volume, triangles, right-triangle trig, and circle theorems.',
         subtypes: [
           'Area and volume',
           'Lines, angles, and triangles',

@@ -8,10 +8,15 @@ export type LogFilter = 'all' | 'wrong';
 
 export type ThemeMode = 'light' | 'dark';
 
+export type ActiveView = SectionId | 'score';
+
 export interface DomainGroup {
   id: string;
   name: string;
   key: string;
+  weight: number;
+  questionRange: string;
+  description: string;
   subtypes: string[];
 }
 
@@ -19,6 +24,9 @@ export interface SectionDefinition {
   id: SectionId;
   label: string;
   shortLabel: string;
+  totalQuestions: number;
+  scoredQuestions: number;
+  moduleSplit: string;
   choices: string[];
   groups: DomainGroup[];
 }

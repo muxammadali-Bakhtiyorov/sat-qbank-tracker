@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   Download,
+  Gauge,
   Keyboard,
   Moon,
   Pencil,
@@ -14,18 +15,19 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type { SectionId, StudySession, ThemeMode } from '../types/sat';
+import type { ActiveView, StudySession, ThemeMode } from '../types/sat';
 import { BrandMark } from './BrandMark';
 
 interface TopBarProps {
-  activeSection: SectionId;
+  activeView: ActiveView;
   rwCount: number;
   mathCount: number;
+  estimatedScoreLabel: string | null;
   sessions: StudySession[];
   activeSession: StudySession;
   entryCountsBySession: Record<string, number>;
   theme: ThemeMode;
-  onSwitchSection: (section: SectionId) => void;
+  onChangeView: (view: ActiveView) => void;
   onSelectSession: (sessionId: string) => void;
   onCreateSession: (name: string) => void;
   onRenameSession: (sessionId: string, newName: string) => void;
@@ -37,14 +39,15 @@ interface TopBarProps {
 }
 
 export function TopBar({
-  activeSection,
+  activeView,
   rwCount,
   mathCount,
+  estimatedScoreLabel,
   sessions,
   activeSession,
   entryCountsBySession,
   theme,
-  onSwitchSection,
+  onChangeView,
   onSelectSession,
   onCreateSession,
   onRenameSession,
@@ -121,12 +124,12 @@ export function TopBar({
         </div>
 
         {/* Zone 2: Primary Section Navigation */}
-        <nav aria-label="SAT Section" className="flex h-full items-stretch gap-5 sm:gap-7">
+        <nav aria-label="Workspace View" className="flex h-full items-stretch gap-5 sm:gap-7">
           <button
             type="button"
-            onClick={() => onSwitchSection('rw')}
+            onClick={() => onChangeView('rw')}
             className={`relative flex items-center gap-2 border-b-2 px-1 text-[13px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-              activeSection === 'rw'
+              activeView === 'rw'
                 ? 'border-[var(--ink-primary)] text-[var(--ink-primary)]'
                 : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
             }`}
@@ -138,9 +141,9 @@ export function TopBar({
 
           <button
             type="button"
-            onClick={() => onSwitchSection('math')}
+            onClick={() => onChangeView('math')}
             className={`relative flex items-center gap-2 border-b-2 px-1 text-[13px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-              activeSection === 'math'
+              activeView === 'math'
                 ? 'border-[var(--ink-primary)] text-[var(--ink-primary)]'
                 : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
             }`}
@@ -148,6 +151,24 @@ export function TopBar({
             <Calculator className="h-3.5 w-3.5 shrink-0 opacity-75" />
             <span>Math</span>
             <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">{mathCount}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChangeView('score')}
+            className={`relative flex items-center gap-2 border-b-2 px-1 text-[13px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+              activeView === 'score'
+                ? 'border-[var(--ink-primary)] text-[var(--ink-primary)]'
+                : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <Gauge className="h-3.5 w-3.5 shrink-0 opacity-75" />
+            <span>SAT Score</span>
+            {estimatedScoreLabel && (
+              <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                {estimatedScoreLabel}
+              </span>
+            )}
           </button>
         </nav>
 

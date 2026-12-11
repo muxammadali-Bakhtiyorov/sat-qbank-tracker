@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MasteryMatrix } from './components/MasteryMatrix';
 import { MetricsStrip } from './components/MetricsStrip';
 import { QuestionLogger } from './components/QuestionLogger';
+import { ScoreEstimator } from './components/ScoreEstimator';
 import { SessionLog } from './components/SessionLog';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { TopBar } from './components/TopBar';
 import { SAT_SECTIONS, SUBTYPE_HOTKEYS } from './data/satTaxonomy';
 import type {
+  ActiveView,
   DifficultyCode,
   LogFilter,
   MatrixFilter,
@@ -15,6 +17,7 @@ import type {
   ThemeMode,
   WorkbenchState,
 } from './types/sat';
+import { estimateCompositeSatScore } from './utils/satScoring';
 import {
   exportSessionCsv,
   exportWorkbenchJson,
@@ -28,6 +31,7 @@ import {
 
 export default function App() {
   const [state, setState] = useState<WorkbenchState>(() => loadWorkbenchState());
+  const [activeView, setActiveView] = useState<ActiveView>(() => state.activeSection);
   const [theme, setTheme] = useState<ThemeMode>(() => loadThemePreference());
   const [qbId, setQbId] = useState('');
   const [toast, setToast] = useState<string | null>(null);
@@ -105,7 +109,20 @@ export default function App() {
     [sectionAllEntries, state.activeSessionId],
   );
 
+  const sessionEstimate = useMemo(
+    () => estimateCompositeSatScore(activeSessionEntries, 'auto'),
+    [activeSessionEntries],
+  );
+
+  const estimatedScoreLabel = useMemo(() => {
+    if (sessionEstimate.totalScore !== null) return String(sessionEstimate.totalScore);
+    if (sessionEstimate.rw.score !== null) return `${sessionEstimate.rw.score}`;
+    if (sessionEstimate.math.score !== null) return `${sessionEstimate.math.score}`;
+    return null;
+  }, [sessionEstimate]);
+
   const switchSection = useCallback((sectionId: SectionId) => {
+    setActiveView(sectionId);
     setState((prev) => {
       if (prev.activeSection === sectionId) return prev;
       const allowedChoices = SAT_SECTIONS[sectionId].choices;
@@ -113,6 +130,38 @@ export default function App() {
         ...prev,
         activeSection: sectionId,
         selectedChoice: allowedChoices.includes(prev.selectedChoice) ? prev.selectedChoice : '',
+      };
+    });
+  }, []);
+
+  const handleChangeView = useCallback(
+    (view: ActiveView) => {
+      if (view === 'score') {
+        setActiveView('score');
+      } else {
+        switchSection(view);
+      }
+    },
+    [switchSection],
+  );
+
+  const handlePracticeDomain = useCallback((sectionId: SectionId, groupId: string) => {
+    setActiveView(sectionId);
+    setState((prev) => {
+      const sec = SAT_SECTIONS[sectionId];
+      const group = sec.groups.find((g) => g.id === groupId) || sec.groups[0];
+      const allowedChoices = sec.choices;
+      return {
+        ...prev,
+        activeSection: sectionId,
+        selectedChoice: allowedChoices.includes(prev.selectedChoice) ? prev.selectedChoice : '',
+        selectionBySection: {
+          ...prev.selectionBySection,
+          [sectionId]: {
+            groupId: group.id,
+            subtype: group.subtypes[0],
+          },
+        },
       };
     });
   }, []);
@@ -316,7 +365,7 @@ export default function App() {
         return;
       }
 
-      if (shortcutsOpen) return;
+      if (shortcutsOpen || activeView === 'score') return;
 
       if (e.key === '\\') {
         e.preventDefault();
@@ -363,6 +412,7 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    activeView,
     activeSectionObj.groups,
     logVerdict,
     selectGroup,
@@ -377,14 +427,15 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-150">
       <TopBar
-        activeSection={state.activeSection}
+        activeView={activeView}
         rwCount={rwSessionCount}
         mathCount={mathSessionCount}
+        estimatedScoreLabel={estimatedScoreLabel}
         sessions={state.sessions}
         activeSession={activeSession}
         entryCountsBySession={entryCountsBySession}
         theme={theme}
-        onSwitchSection={switchSection}
+        onChangeView={handleChangeView}
         onSelectSession={(sessionId) =>
           setState((prev) => ({ ...prev, activeSessionId: sessionId }))
         }
@@ -401,72 +452,84 @@ export default function App() {
       />
 
       <main className="mx-auto flex max-w-[1400px] flex-col gap-5 px-4 py-5 sm:px-6">
-        <MetricsStrip
-          section={activeSectionObj}
-          sectionAllEntries={sectionAllEntries}
-          sectionSessionEntries={sectionSessionEntries}
-          totalSessionCount={activeSessionEntries.length}
-          totalAllCount={state.entries.length}
-        />
-
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[430px_minmax(0,1fr)]">
-          <QuestionLogger
-            section={activeSectionObj}
-            selectedGroup={selectedGroup}
-            selectedSubtype={selectedSubtype}
-            sectionAllEntries={sectionAllEntries}
-            activeSessionName={activeSession.name}
-            canUndo={activeSessionEntries.length > 0}
-            qbId={qbId}
-            selectedChoice={state.selectedChoice}
-            selectedDifficulty={state.selectedDifficulty}
-            lastPulse={lastPulse}
-            onSelectGroup={selectGroup}
-            onSelectSubtype={selectSubtype}
-            onChangeQbId={setQbId}
-            onToggleChoice={(choice) =>
-              setState((prev) => ({
-                ...prev,
-                selectedChoice: prev.selectedChoice === choice ? '' : choice,
-              }))
-            }
-            onToggleDifficulty={(difficulty: DifficultyCode) =>
-              setState((prev) => ({
-                ...prev,
-                selectedDifficulty: prev.selectedDifficulty === difficulty ? '' : difficulty,
-              }))
-            }
-            onLogVerdict={logVerdict}
-            onUndo={undoLastInSession}
+        {activeView === 'score' ? (
+          <ScoreEstimator
+            activeSession={activeSession}
+            sessionEntries={activeSessionEntries}
+            allEntries={state.entries}
+            onPracticeDomain={handlePracticeDomain}
           />
-
-          <div className="flex min-w-0 flex-col gap-5">
-            <MasteryMatrix
+        ) : (
+          <>
+            <MetricsStrip
               section={activeSectionObj}
-              selectedSubtype={selectedSubtype}
               sectionAllEntries={sectionAllEntries}
               sectionSessionEntries={sectionSessionEntries}
-              filter={state.matrixFilter}
-              onChangeFilter={(matrixFilter: MatrixFilter) =>
-                setState((prev) => ({ ...prev, matrixFilter }))
-              }
-              onSelectSubtype={selectSubtype}
+              totalSessionCount={activeSessionEntries.length}
+              totalAllCount={state.entries.length}
             />
 
-            <SessionLog
-              sessionEntries={activeSessionEntries}
-              logFilter={state.logFilter}
-              onChangeLogFilter={(logFilter: LogFilter) =>
-                setState((prev) => ({ ...prev, logFilter }))
-              }
-              onDeleteEntry={deleteEntry}
-              onExportCsv={() => {
-                exportSessionCsv(activeSessionEntries, activeSession.name);
-                showToast('Exported session CSV');
-              }}
-            />
-          </div>
-        </div>
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[430px_minmax(0,1fr)]">
+              <QuestionLogger
+                section={activeSectionObj}
+                selectedGroup={selectedGroup}
+                selectedSubtype={selectedSubtype}
+                sectionAllEntries={sectionAllEntries}
+                activeSessionName={activeSession.name}
+                canUndo={activeSessionEntries.length > 0}
+                qbId={qbId}
+                selectedChoice={state.selectedChoice}
+                selectedDifficulty={state.selectedDifficulty}
+                lastPulse={lastPulse}
+                onSelectGroup={selectGroup}
+                onSelectSubtype={selectSubtype}
+                onChangeQbId={setQbId}
+                onToggleChoice={(choice) =>
+                  setState((prev) => ({
+                    ...prev,
+                    selectedChoice: prev.selectedChoice === choice ? '' : choice,
+                  }))
+                }
+                onToggleDifficulty={(difficulty: DifficultyCode) =>
+                  setState((prev) => ({
+                    ...prev,
+                    selectedDifficulty: prev.selectedDifficulty === difficulty ? '' : difficulty,
+                  }))
+                }
+                onLogVerdict={logVerdict}
+                onUndo={undoLastInSession}
+              />
+
+              <div className="flex min-w-0 flex-col gap-5">
+                <MasteryMatrix
+                  section={activeSectionObj}
+                  selectedSubtype={selectedSubtype}
+                  sectionAllEntries={sectionAllEntries}
+                  sectionSessionEntries={sectionSessionEntries}
+                  filter={state.matrixFilter}
+                  onChangeFilter={(matrixFilter: MatrixFilter) =>
+                    setState((prev) => ({ ...prev, matrixFilter }))
+                  }
+                  onSelectSubtype={selectSubtype}
+                />
+
+                <SessionLog
+                  sessionEntries={activeSessionEntries}
+                  logFilter={state.logFilter}
+                  onChangeLogFilter={(logFilter: LogFilter) =>
+                    setState((prev) => ({ ...prev, logFilter }))
+                  }
+                  onDeleteEntry={deleteEntry}
+                  onExportCsv={() => {
+                    exportSessionCsv(activeSessionEntries, activeSession.name);
+                    showToast('Exported session CSV');
+                  }}
+                  onCheckScore={() => setActiveView('score')}
+                />
+              </div>
+            </div>
+          </>
+        )}
       </main>
 
       <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />

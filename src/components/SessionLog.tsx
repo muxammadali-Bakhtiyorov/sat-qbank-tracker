@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Download, Search, X } from 'lucide-react';
+import { Check, Download, Gauge, Search, X } from 'lucide-react';
 import type { LogFilter, QuestionEntry } from '../types/sat';
 
 interface SessionLogProps {
@@ -8,6 +8,7 @@ interface SessionLogProps {
   onChangeLogFilter: (filter: LogFilter) => void;
   onDeleteEntry: (entryId: string) => void;
   onExportCsv: () => void;
+  onCheckScore: () => void;
 }
 
 export function SessionLog({
@@ -16,6 +17,7 @@ export function SessionLog({
   onChangeLogFilter,
   onDeleteEntry,
   onExportCsv,
+  onCheckScore,
 }: SessionLogProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -89,6 +91,16 @@ export function SessionLog({
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={onCheckScore}
+            disabled={sessionEntries.length === 0}
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 text-[11.5px] font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+          >
+            <Gauge className="h-3 w-3 text-[var(--accent)]" />
+            <span>Check score</span>
+          </button>
 
           <button
             type="button"
