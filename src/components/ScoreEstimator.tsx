@@ -68,18 +68,45 @@ function SectionScoreCard({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-[12px]">
-            <span className="text-[var(--ink-secondary)]">
-              Weighted accuracy:{' '}
-              <strong className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
-                {estimate.weightedAccuracy !== null
-                  ? `${Math.round(estimate.weightedAccuracy * 100)}%`
-                  : '—'}
-              </strong>
-            </span>
-            <span className="text-[var(--ink-muted)]">
-              {estimate.routedModule === 'hard' ? 'Upper Module 2' : 'Lower Module 2 (capped)'}
-            </span>
+          <div className="flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-3 text-[12px]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[var(--ink-secondary)]">
+                IRT calibrated:{' '}
+                <strong className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
+                  {estimate.effectiveAccuracy !== null
+                    ? `${Math.round(estimate.effectiveAccuracy * 100)}%`
+                    : '—'}
+                </strong>
+                {estimate.difficultySummary.difficultyShiftPts !== 0 && (
+                  <span
+                    className={`ml-1.5 font-mono-tabular text-[11.5px] font-medium ${
+                      estimate.difficultySummary.difficultyShiftPts > 0
+                        ? 'text-[var(--right-ink)]'
+                        : 'text-[var(--warn-ink)]'
+                    }`}
+                  >
+                    ({estimate.difficultySummary.difficultyShiftPts > 0 ? '+' : ''}
+                    {estimate.difficultySummary.difficultyShiftPts} pts diff)
+                  </span>
+                )}
+              </span>
+              <span className="text-[var(--ink-muted)]">
+                {estimate.routedModule === 'hard' ? 'Upper Module 2' : 'Lower Module 2 (capped)'}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+              <span>
+                E {estimate.difficultySummary.easyRight}/{estimate.difficultySummary.easyTotal}
+                {' · '}M {estimate.difficultySummary.medRight}/{estimate.difficultySummary.medTotal}
+                {' · '}H {estimate.difficultySummary.hardRight}/{estimate.difficultySummary.hardTotal}
+              </span>
+              {estimate.difficultySummary.untaggedTotal > 0 && (
+                <span>
+                  {estimate.difficultySummary.untaggedTotal} untagged
+                </span>
+              )}
+            </div>
           </div>
         </>
       ) : (
@@ -179,7 +206,7 @@ function DomainStructureTable({
                       <>
                         <span
                           className={`font-semibold ${getAccuracyTextClass(
-                            dom.rawPct,
+                            dom.effectivePct,
                             dom.total,
                           )}`}
                         >
@@ -188,7 +215,7 @@ function DomainStructureTable({
                         <span className="block text-[11px] text-[var(--ink-muted)]">
                           {dom.right}/{dom.total}
                           {dom.difficultyDeltaPct !== 0 &&
-                            ` (${dom.difficultyDeltaPct > 0 ? '+' : ''}${dom.difficultyDeltaPct}% diff)`}
+                            ` · IRT ${dom.effectivePct}%`}
                         </span>
                       </>
                     ) : (
@@ -435,10 +462,10 @@ export function ScoreEstimator({
                 How this estimator calculates your score
               </span>
               <p className="mt-1">
-                Domain accuracies are weighted by College Board blueprint shares (R&amp;W: 28 / 26 /
-                26 / 20%; Math: 35 / 35 / 15 / 15%) and adjusted for tagged Easy, Medium, and Hard
-                item weights. Ranges widen for smaller samples or unpracticed domains and narrow as
-                you approach a full-length test.
+                Uses a 3-parameter Bayesian IRT ability model weighted by College Board domain
+                shares (R&amp;W: 28/26/26/20%; Math: 35/35/15/15%). Solving tagged Hard items raises
+                your estimated ability more than Easy items, while SPR grid-ins reduce guessing
+                inflation compared to 4-option multiple choice.
               </p>
             </div>
           </div>
